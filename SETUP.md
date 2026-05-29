@@ -74,7 +74,7 @@ Expected data structure:
   ├── realtime/
   │   ├── solarcell/ (voltage, current, power, energy_kwh)
   │   ├── battery/ (voltage, current, power)
-  │   └── dht11/ (temperature, humidity)
+  │   └── dht22/ (temperature, humidity)
   └── daily_history/
       ├── 2026-05-15/ (avg_power, energy, peak_voltage)
       └── ...

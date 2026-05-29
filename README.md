@@ -6,7 +6,7 @@ A real-time monitoring dashboard for solar cell power generation systems using S
 
 - **Real-time Metrics**: Display current voltage, current, power, and energy from solar cells
 - **Battery Status**: Monitor battery voltage, current, and power
-- **Environmental Conditions**: Track temperature and humidity from DHT11 sensor
+- **Environmental Conditions**: Track temperature and humidity from DHT22 sensor
 - **Daily History**: View historical data with trends and charts
 - **Energy Analytics**: Comprehensive analysis of power generation patterns
 
@@ -89,7 +89,7 @@ The app expects data in the following structure:
       "current": "1.2",
       "power": "5.7"
     },
-    "dht11": {
+    "dht22": {
       "temperature": "28.5",
       "humidity": "65"
     }

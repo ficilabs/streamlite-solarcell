@@ -77,11 +77,11 @@ def make_predictions(data):
         return None
     
     try:
-        if "realtime" not in data or "solarcell" not in data["realtime"] or "dht11" not in data["realtime"]:
+        if "realtime" not in data or "solarcell" not in data["realtime"] or "dht22" not in data["realtime"]:
             return None
         
         solarcell = data["realtime"]["solarcell"]
-        dht11 = data["realtime"]["dht11"]
+        dht22 = data["realtime"]["dht22"]
         
         # Prepare input data matching the model's expected columns
         # 'Tegangan_V', 'Arus_A', 'Daya_W', 'Suhu_C', 'Kelembaban_pct'
@@ -89,8 +89,8 @@ def make_predictions(data):
             'Tegangan_V': [float(solarcell.get('voltage', 0) or 0)],
             'Arus_A': [float(solarcell.get('current', 0) or 0)],
             'Daya_W': [float(solarcell.get('power', 0) or 0)],
-            'Suhu_C': [float(dht11.get('temperature', 0) or 0)],
-            'Kelembaban_pct': [float(dht11.get('humidity', 0) or 0)]
+            'Suhu_C': [float(dht22.get('temperature', 0) or 0)],
+            'Kelembaban_pct': [float(dht22.get('humidity', 0) or 0)]
         })
         
         # Make predictions
@@ -223,8 +223,8 @@ else:
             st.subheader("Environmental Conditions")
             col1, col2 = st.columns(2)
             
-            if "dht11" in realtime:
-                dht = realtime["dht11"]
+            if "dht22" in realtime:
+                dht = realtime["dht22"]
                 with col1:
                     st.metric(
                         "Temperature",
@@ -407,8 +407,8 @@ else:
                         with col3:
                             st.metric("Power (W)", sc.get('power', 'N/A'))
                     
-                    if "dht11" in realtime:
-                        dht = realtime["dht11"]
+                    if "dht22" in realtime:
+                        dht = realtime["dht22"]
                         col1, col2 = st.columns(2)
                         with col1:
                             st.metric("Temperature (°C)", dht.get('temperature', 'N/A'))
