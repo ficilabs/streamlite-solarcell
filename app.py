@@ -248,16 +248,21 @@ else:
             df_data = []
             for date, metrics in history.items():
                 df_data.append({
-                    "Date": date,
-                    "Avg Power (W)": float(metrics.get("avg_power", 0)),
-                    "Energy (Wh)": float(metrics.get("energy", 0)),
-                    "Peak Voltage (V)": float(metrics.get("peak_voltage", 0))
+                    "Tanggal": date,
+                    "Jam": metrics.get("jam", datetime.now().strftime("%H:%M:%S")),
+                    "Rata-rata Daya (W)": float(metrics.get("avg_power", 0)),
+                    "Energi (Wh)": float(metrics.get("energy", 0)),
+                    "Tegangan Puncak (V)": float(metrics.get("peak_voltage", 0))
                 })
             
-            df = pd.DataFrame(df_data).sort_values("Date")
+            df = pd.DataFrame(df_data).sort_values("Tanggal")
             
-            # Display table
+            # Display table with timestamps
             st.dataframe(df, use_container_width=True, hide_index=True)
+            
+            # Show last logged time
+            if len(df) > 0:
+                st.caption(f"⏰ Jam terakhir: {df.iloc[-1]['Jam']}")
             
             # Charts
             col1, col2 = st.columns(2)
@@ -265,8 +270,8 @@ else:
             with col1:
                 fig_power = px.line(
                     df,
-                    x="Date",
-                    y="Avg Power (W)",
+                    x="Tanggal",
+                    y="Rata-rata Daya (W)",
                     title="Average Power Over Time",
                     markers=True
                 )
@@ -276,10 +281,10 @@ else:
             with col2:
                 fig_energy = px.bar(
                     df,
-                    x="Date",
-                    y="Energy (Wh)",
+                    x="Tanggal",
+                    y="Energi (Wh)",
                     title="Daily Energy Generation",
-                    color="Energy (Wh)",
+                    color="Energi (Wh)",
                     color_continuous_scale="Viridis"
                 )
                 st.plotly_chart(fig_energy, use_container_width=True)
@@ -287,8 +292,8 @@ else:
             # Voltage chart
             fig_voltage = px.line(
                 df,
-                x="Date",
-                y="Peak Voltage (V)",
+                x="Tanggal",
+                y="Tegangan Puncak (V)",
                 title="Peak Voltage Over Time",
                 markers=True
             )
@@ -305,27 +310,32 @@ else:
             df_data = []
             for date, metrics in history.items():
                 df_data.append({
-                    "Date": date,
-                    "Avg Power (W)": float(metrics.get("avg_power", 0)),
-                    "Energy (Wh)": float(metrics.get("energy", 0)),
-                    "Peak Voltage (V)": float(metrics.get("peak_voltage", 0))
+                    "Tanggal": date,
+                    "Jam": metrics.get("jam", datetime.now().strftime("%H:%M:%S")),
+                    "Rata-rata Daya (W)": float(metrics.get("avg_power", 0)),
+                    "Energi (Wh)": float(metrics.get("energy", 0)),
+                    "Tegangan Puncak (V)": float(metrics.get("peak_voltage", 0))
                 })
             
-            df = pd.DataFrame(df_data).sort_values("Date")
+            df = pd.DataFrame(df_data).sort_values("Tanggal")
+            
+            # Display data with timestamps
+            st.subheader("📊 Data Logging")
+            st.dataframe(df, use_container_width=True, hide_index=True)
             
             # Statistics
             col1, col2, col3, col4 = st.columns(4)
             
             with col1:
-                avg_power = df["Avg Power (W)"].mean()
+                avg_power = df["Rata-rata Daya (W)"].mean()
                 st.metric("Average Power", f"{avg_power:.2f} W")
             
             with col2:
-                total_energy = df["Energy (Wh)"].sum()
+                total_energy = df["Energi (Wh)"].sum()
                 st.metric("Total Energy", f"{total_energy:.2f} Wh")
             
             with col3:
-                max_voltage = df["Peak Voltage (V)"].max()
+                max_voltage = df["Tegangan Puncak (V)"].max()
                 st.metric("Max Voltage", f"{max_voltage:.2f} V")
             
             with col4:
@@ -336,17 +346,18 @@ else:
             fig = go.Figure()
             
             fig.add_trace(go.Scatter(
-                x=df["Date"],
-                y=df["Avg Power (W)"],
-                name="Avg Power (W)",
+                x=df["Tanggal"],
+                y=df["Rata-rata Daya (W)"],
+                name="Rata-rata Daya (W)",
                 yaxis="y",
-                line=dict(color="orange")
+                line=dict(color="orange"),
+                hovertext=df["Jam"]
             ))
             
             fig.add_trace(go.Bar(
-                x=df["Date"],
-                y=df["Energy (Wh)"],
-                name="Energy (Wh)",
+                x=df["Tanggal"],
+                y=df["Energi (Wh)"],
+                name="Energi (Wh)",
                 yaxis="y2",
                 opacity=0.5,
                 marker=dict(color="blue")
@@ -354,10 +365,10 @@ else:
             
             fig.update_layout(
                 title="Power vs Energy Generation",
-                xaxis=dict(title="Date"),
-                yaxis=dict(title="Avg Power (W)", titlefont=dict(color="orange")),
+                xaxis=dict(title="Tanggal / Date"),
+                yaxis=dict(title="Rata-rata Daya (W)", titlefont=dict(color="orange")),
                 yaxis2=dict(
-                    title="Energy (Wh)",
+                    title="Energi (Wh)",
                     titlefont=dict(color="blue"),
                     overlaying="y",
                     side="right"
@@ -471,12 +482,13 @@ else:
                     except:
                         pass
                 
-                # Prediction details
+                # Prediction details with timestamp
                 st.divider()
                 st.subheader("Prediction Details")
+                current_time = datetime.now()
                 st.json({
                     "prediction_value": str(prediction),
-                    "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                    "jam": current_time.strftime("%H:%M:%S"),
                     "model_type": "Solar Cell Condition Classifier"
                 })
                 
